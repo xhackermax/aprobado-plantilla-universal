@@ -1,0 +1,3 @@
+# Comprobaciones
+Desde la raíz: python tools/validate.py y node tests/sync.cjs (servidor simulado; no sustituye a prueba contra Supabase nuevo).
+Para pruebas Playwright: instala python -m pip install playwright y python -m playwright install chromium; opcional CHROMIUM_BIN apunta a Chromium instalado. Corre python -m http.server 8765 --directory public y en otra terminal python tests/blank.py y python tests/offline.py. El test offline descarga los recursos y desconecta red del navegador de prueba, no de todo el equipo. python tests/populated.py genera un curso artificial en directorio temporal, no se distribuye ningún contenido en public y no se modifica la aplicación original.

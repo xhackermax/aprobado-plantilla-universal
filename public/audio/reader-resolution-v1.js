@@ -1,0 +1,1 @@
+window.READ_OMIT_RESOLUTION={};
