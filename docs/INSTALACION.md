@@ -1,7 +1,7 @@
 # Instalación independiente: online y offline
 
 ## 1. PC (sin Internet, sin desplegar)
-Descomprime. Python 3 debe estar instalado. Windows: iniciar-windows.bat. macOS/Linux: iniciar-mac-linux.sh o python3 -m http.server 8080 --bind 127.0.0.1 --directory public. Abre http://127.0.0.1:8080/. No abras index.html mediante file://: fetch JSON, Service Worker y Web Crypto requieren contexto adecuado. El servidor escucha solo en tu equipo. Guarda el ZIP y copias de progreso en una carpeta segura. En esta modalidad no hay sincronización entre equipos; es local por definición.
+Descomprime. Windows: iniciar-windows.bat (usa Python 3 si está instalado y, si no, el servidor de PowerShell incluido en Windows, `tools/servidor-local.ps1`, en http://localhost:8080/; si Windows pregunta por el firewall, no hace falta permitir redes públicas porque solo escucha en este equipo). macOS/Linux: iniciar-mac-linux.sh o python3 -m http.server 8080 --bind 127.0.0.1 --directory public. Abre http://127.0.0.1:8080/. No abras index.html mediante file://: fetch JSON, Service Worker y Web Crypto requieren contexto adecuado. El servidor escucha solo en tu equipo. Guarda el ZIP y copias de progreso en una carpeta segura. En esta modalidad no hay sincronización entre equipos; es local por definición.
 
 ## 2. Crear repositorio GitHub nuevo
 No hagas fork con historial de la aplicación anterior. En GitHub crea repositorio privado vacío, nombre elegido por usuario. Usa CLI con sesión autorizada o interfaz de GitHub. Desde la raíz de la carpeta (no dentro de public):

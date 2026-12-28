@@ -25,6 +25,7 @@
     "lessons/visuals.js",
     "manifest.json",
     "microfx.js",
+    "music-tracks.js",
     "qr-license.txt",
     "qr.js",
     "rain.js",
@@ -34,6 +35,7 @@
   ],
   "media": [
     "media/forest-winter-dusk-v1.webp",
+    "media/music/canciones.json",
     "media/music-nature-v1-boardwalk-4k.webp",
     "media/music-nature-v1-boardwalk-phone.webp",
     "media/music-nature-v1-boardwalk-portrait-preview.webp",
@@ -93,5 +95,5 @@
     "media/rain-long-v2-tejado.mp3",
     "media/rain-long-v2-tormenta.mp3"
   ],
-  "version": "08e6156f6802"
+  "version": "ff3b2ea01a48"
 }

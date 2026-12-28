@@ -11,10 +11,13 @@ const KEY="study-template-v1-rain",FADE=4;
 const TOKYO={desktop:BASE+"music-tokyo-rain-v1-4k.webp"};
 const TOKYO_AUDIO_BASE=BASE;
 const TRACKS=[{"id": "suave", "name": "Lluvia continua", "author": "Simon Spiers", "source": "https://freesound.org/people/Simon%20Spiers/sounds/482935/", "license": "CC0 1.0", "file": "rain-long-v2-suave.mp3", "duration": 1215.0, "lufs": -25.21, "peak": -2.67, "silence_events": 0}, {"id": "porche", "name": "Lluvia desde el porche", "author": "joedeshon", "source": "https://freesound.org/people/joedeshon/sounds/430765/", "license": "CC0 1.0", "file": "rain-long-v2-porche.mp3", "duration": 1215.0, "lufs": -24.02, "peak": -2.53, "silence_events": 0}, {"id": "tejado", "name": "Lluvia sobre el tejado", "author": "archerjosiah", "source": "https://freesound.org/people/archerjosiah/sounds/843483/", "license": "CC0 1.0", "file": "rain-long-v2-tejado.mp3", "duration": 1215.0, "lufs": -30.76, "peak": -0.49, "silence_events": 0}, {"id": "tormenta", "name": "Lluvia y truenos lejanos", "author": "jm", "source": "https://freesound.org/people/jm/sounds/495057/", "license": "CC0 1.0", "file": "rain-long-v2-tormenta.mp3", "duration": 1215.0, "lufs": -24.15, "peak": -2.04, "silence_events": 0}];
+// Canciones añadidas en public/media/music/ (lista generada por build-offline.py en music-tracks.js).
+for(const t of (Array.isArray(window.EXTRA_TRACKS)?window.EXTRA_TRACKS:[]))if(t&&t.url&&t.name)TRACKS.push(Object.assign({author:"Audio propio",duration:0},t));
+const BUILTIN=TRACKS.length;
 let cfg={t:0,v:.45,auto:true};
 try{Object.assign(cfg,JSON.parse(localStorage.getItem(KEY)||"{}"))}catch(_){}
 cfg.t=Math.max(0,Math.min(TRACKS.length-1,cfg.t|0));cfg.v=Math.max(0,Math.min(1,+cfg.v||0));
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(cfg))}catch(_){}};
+const save=()=>{try{cfg.id=TRACKS[cfg.t]?.id;localStorage.setItem(KEY,JSON.stringify(cfg))}catch(_){}};
 let decks=[],ctx=null,master=null,active=null,outgoing=null,pending=null,
   playing=false,ducked=false,busy=false,gen=0,fadeTimer=0,tickTimer=0,masterLevel=0;
 /* Paisajes suministrados por el usuario: sorteo sin reemplazo, separado
@@ -174,7 +177,7 @@ function ensure(){
 function prepare(d,i){
   if(!d)return;
   if(d.index===i&&d.audio.src&&!d.audio.error)return;
-  d.audio.pause();level(d,0,.01);d.index=i;d.audio.src=(TRACKS[i].wall==="tokyo"?TOKYO_AUDIO_BASE:BASE)+encodeURIComponent(TRACKS[i].file);d.audio.load()
+  d.audio.pause();level(d,0,.01);d.index=i;d.audio.src=TRACKS[i].url?new URL(TRACKS[i].url,location.href).href:(TRACKS[i].wall==="tokyo"?TOKYO_AUDIO_BASE:BASE)+encodeURIComponent(TRACKS[i].file);d.audio.load()
 }
 function finishFade(){
   clearTimeout(fadeTimer);fadeTimer=0;
@@ -282,6 +285,8 @@ body[data-music-wallpaper] .card{background:linear-gradient(135deg,rgba(12,37,48
 .rain-list button{min-height:44px;box-sizing:border-box;width:100%;text-align:left;text-decoration:none;display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:10px;border:1px solid var(--line);background:transparent;color:var(--ink);cursor:pointer;font:inherit}
 .rain-list button[aria-current="true"]{border-color:var(--accent);background:var(--accent-soft)}
 .rain-list .n{font-weight:600;font-size:.92rem;min-width:0;flex:1}.rain-list .duration{font-size:.76rem;color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap;flex:none;margin-left:auto}
+.rain-list li{display:flex;gap:6px;align-items:stretch}.rain-list li>button[data-rt]{flex:1}.rain-list .rain-del{flex:none;width:40px;min-height:44px;border-radius:10px;border:1px solid var(--line,#444);background:transparent;color:var(--muted);font-size:1.1rem;cursor:pointer}
+.rain-mine{display:flex;flex-direction:column;gap:4px}.rain-mine p{margin:0}
 .rain-list .ix{width:20px;text-align:center;color:var(--accent-text);flex:none}
 .rain-ctl{display:flex;align-items:center;justify-content:center;gap:14px}
 .rain-ctl .play{width:58px;height:58px;border-radius:50%;padding:0;min-height:0}
@@ -299,6 +304,47 @@ const IC={
   next:'<svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true"><path d="M15 6h2v12h-2zM4 6v12l9-6z"/></svg>'
 };
 let btn,pop,mini,statusMsg="";
+const fmtDur=t=>t.duration>0?Math.floor(t.duration/60)+":"+String(Math.floor(t.duration%60)).padStart(2,"0"):"";
+const escH=x=>String(x??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+function listHTML(){return TRACKS.map((t,i)=>`<li><button type="button" data-rt="${i}"><span class="ix">${i+1}</span><span class="n">${escH(t.name)}</span><span class="duration">${fmtDur(t)}</span></button>${t.mine?`<button type="button" class="rain-del" data-rdel="${escH(t.id)}" aria-label="Quitar ${escH(t.name)} de este dispositivo" title="Quitar">×</button>`:""}</li>`).join("")}
+function creditHTML(){return TRACKS.map(t=>t.source&&/^https:\/\//.test(t.source)?`<li><a href="${escH(t.source)}" target="_blank" rel="noopener noreferrer">${escH(t.name)} · ${escH(t.author)} · ${escH(t.license)}</a></li>`:`<li>${escH(t.name)} · ${escH(t.author)}${t.license?" · "+escH(t.license):""}</li>`).join("")}
+function rerenderList(){if(!pop)return;pop.querySelector(".rain-list").innerHTML=listHTML();pop.querySelector(".rain-credit ul").innerHTML=creditHTML();ui()}
+/* Canciones importadas desde el dispositivo: IndexedDB (Blob), sin servidor, también sin conexión. */
+const MINE_DB="study-template-music",MINE_STORE="songs";
+function mineDB(){return new Promise((res,rej)=>{if(!window.indexedDB)return rej(new Error("sin IndexedDB"));const r=indexedDB.open(MINE_DB,1);r.onupgradeneeded=()=>r.result.createObjectStore(MINE_STORE,{keyPath:"id"});r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)})}
+function mineTx(mode,fn){return mineDB().then(db=>new Promise((res,rej)=>{const tx=db.transaction(MINE_STORE,mode),st=tx.objectStore(MINE_STORE);const out=fn(st);tx.oncomplete=()=>{db.close();res(out&&"result" in out?out.result:undefined)};tx.onerror=tx.onabort=()=>{db.close();rej(tx.error)}}))}
+function mineTrack(rec){return {id:rec.id,name:rec.name,author:"Canción propia",license:"",duration:rec.duration||0,url:URL.createObjectURL(rec.blob),mine:true}}
+function mediaDuration(blob){return new Promise(res=>{const a=new Audio(),u=URL.createObjectURL(blob);const done=d=>{URL.revokeObjectURL(u);res(Number.isFinite(d)?d:0)};a.preload="metadata";a.onloadedmetadata=()=>done(a.duration);a.onerror=()=>done(0);setTimeout(()=>done(0),8000);a.src=u})}
+function mineMsg(m){const el=pop&&pop.querySelector(".rain-mine-st");if(el)el.textContent=m}
+async function loadMine(){
+  try{const recs=await mineTx("readonly",st=>st.getAll());
+    for(const r of (recs||[]).sort((a,b)=>a.added-b.added))if(r&&r.blob)TRACKS.push(mineTrack(r));
+    if(cfg.id){const k=TRACKS.findIndex(t=>t.id===cfg.id);if(k>=0&&!playing)cfg.t=k}
+    rerenderList()}catch(_){}
+}
+async function addMine(files){
+  let n=0;
+  for(const f of files){
+    if(!f||!/^audio\//.test(f.type||"")&&!/\.(mp3|m4a|aac|ogg|oga|opus|wav|flac|webm)$/i.test(f.name))continue;
+    mineMsg("Guardando «"+f.name+"»…");
+    try{
+      if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});
+      const rec={id:"mine-"+Date.now().toString(36)+Math.random().toString(36).slice(2,7),name:f.name.replace(/\.[^.]+$/,"").replace(/[_]+/g," ").trim()||"Canción",blob:f,duration:await mediaDuration(f),added:Date.now()};
+      await mineTx("readwrite",st=>st.put(rec));TRACKS.push(mineTrack(rec));n++;
+    }catch(e){mineMsg("No se pudo guardar «"+f.name+"». Puede que no quede espacio en el dispositivo.");rerenderList();return}
+  }
+  rerenderList();mineMsg(n?(n===1?"Canción añadida.":n+" canciones añadidas.")+" Se guardan solo en este dispositivo.":"Elige archivos de audio (MP3, M4A, OGG, WAV…).");
+}
+async function removeMine(id){
+  const k=TRACKS.findIndex(t=>t.id===id&&t.mine);if(k<0)return;
+  const cur=TRACKS[cfg.t]?.id;if(playing&&(k===cfg.t||(pending&&pending.i===k)))pause();
+  try{await mineTx("readwrite",st=>st.delete(id))}catch(_){}
+  const [t]=TRACKS.splice(k,1);try{URL.revokeObjectURL(t.url)}catch(_){}
+  for(const d of decks){if(d.index>=k){if(d!==active||!playing){d.audio.removeAttribute("src");d.index=-1}else d.index--}}
+  const keep=TRACKS.findIndex(x=>x.id===cur);cfg.t=keep>=0?keep:Math.min(cfg.t,TRACKS.length-1);save();
+  rerenderList();mineMsg("Canción quitada de este dispositivo.");
+}
+
 function status(m){statusMsg=m;ui()}
 function ui(){
   if(!btn)return;
@@ -368,13 +414,14 @@ function mount(){
   btn.innerHTML=IC.rain;btn.setAttribute("aria-haspopup","dialog");
   pop=document.createElement("div");pop.className="rain-pop";pop.hidden=true;pop.setAttribute("role","dialog");pop.setAttribute("aria-label","Música y sonidos para estudiar");
   pop.innerHTML=`<h3>🌧️ Música y lluvia para estudiar<button class="iconbtn x" type="button" data-rain="close" aria-label="Cerrar">×</button></h3>
-  <ul class="rain-list">${TRACKS.map((t,i)=>`<li><button type="button" data-rt="${i}"><span class="ix">${i+1}</span><span class="n">${t.name}</span><span class="duration">${Math.floor(t.duration/60)}:${String(Math.floor(t.duration%60)).padStart(2,"0")}</span></button></li>`).join("")}</ul>
+  <ul class="rain-list">${listHTML()}</ul>
+  <div class="rain-mine"><button class="btn small soft" type="button" data-rain="add">➕ Añadir canciones de este dispositivo</button><input type="file" accept="audio/*,.mp3,.m4a,.aac,.ogg,.wav,.opus" multiple hidden data-rain="file"><p class="small muted rain-mine-st" aria-live="polite">Se guardan solo en este dispositivo y funcionan sin conexión.</p></div>
   <div class="rain-ctl"><button class="btn play" type="button" data-rain="toggle" aria-label="Play">${IC.play}</button></div>
   <div class="small muted rain-st" style="text-align:center" aria-live="polite"></div>
   <label class="rain-vol">🔈<input type="range" min="0" max="100" value="${Math.round(cfg.v*100)}" data-rain="vol" aria-label="Volumen">🔊</label>
   <label class="rain-auto"><input type="checkbox" data-rain="auto" ${cfg.auto?"checked":""}>Pasar a la siguiente al terminar</label>
   
-  <details class="rain-credit"><summary>Créditos de las grabaciones</summary><ul>${TRACKS.map(t=>t.source?`<li><a href="${t.source}" target="_blank" rel="noopener noreferrer">${t.name} · ${t.author} · ${t.license}</a></li>`:`<li>${t.name} · ${t.author}</li>`).join("")}</ul></details>`;
+  <details class="rain-credit"><summary>Créditos de las grabaciones</summary><ul>${creditHTML()}</ul></details>`;
   document.body.appendChild(pop);
   mini=document.createElement("div");mini.className="rain-mini";mini.hidden=true;
   mini.innerHTML=`🌧️<button class="iconbtn" type="button" data-rain="toggle" aria-label="Pausar la lluvia">${IC.pause}</button>`;
@@ -382,18 +429,20 @@ function mount(){
   installTapControl(btn,{menu:true,hideMenu:true});
   installTapControl(pop.querySelector(".rain-ctl [data-rain=toggle]"));
   installTapControl(mini.querySelector("[data-rain=toggle]"));
-  const act=e=>{const b=e.target.closest("[data-rain],[data-rt]");if(!b)return;e.stopPropagation();
+  const act=e=>{const b=e.target.closest("[data-rain],[data-rt],[data-rdel]");if(!b)return;e.stopPropagation();
+    if(b.dataset.rdel!=null){removeMine(b.dataset.rdel);return}
     if(b.dataset.rt!=null){const i=+b.dataset.rt;if(i===cfg.t&&playing)return;pick(i);if(!playing)play();return}
-    const a=b.dataset.rain;if(a==="toggle")toggle();else if(a==="close")closePop()};
+    const a=b.dataset.rain;if(a==="toggle")toggle();else if(a==="close")closePop();else if(a==="add")pop.querySelector("[data-rain=file]").click()};
   pop.addEventListener("click",act);mini.addEventListener("click",act);
   pop.querySelector("[data-rain=vol]").addEventListener("input",e=>setVol(e.target.value/100));
+  pop.querySelector("[data-rain=file]").addEventListener("change",e=>{const f=[...e.target.files];e.target.value="";addMine(f)});
   pop.querySelector("[data-rain=auto]").addEventListener("change",e=>{cfg.auto=e.target.checked;save();preloadNext()});
   document.addEventListener("click",e=>{if(!pop.hidden&&!pop.contains(e.target)&&e.target!==btn)closePop()});
   document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!pop.hidden){closePop();btn.focus()}
     if(e.ctrlKey&&e.altKey&&(e.key==="l"||e.key==="L")){e.preventDefault();toggle()}});
   new MutationObserver(ui).observe(document.body,{childList:true});const root=document.getElementById("sheetRoot");if(root)new MutationObserver(ui).observe(root,{childList:true});
-  ui();
+  ui();loadMine();
 }
-window.RAIN={toggle,play,pause,next:()=>go(1),prev:()=>go(-1),duck,tracks:[...TRACKS],get current(){return {id:TRACKS[cfg.t].id,external:false,playing,busy,ducked,volume:cfg.v,time:active?.audio.currentTime||0,crossfading:!!outgoing,queued:standby()?.index??-1,ready:standby()?.audio.readyState??0}}};
+window.RAIN={toggle,play,pause,next:()=>go(1),prev:()=>go(-1),duck,get tracks(){return TRACKS.map(t=>({id:t.id,name:t.name,mine:!!t.mine,url:t.url||null,duration:t.duration}))},get current(){return {id:TRACKS[cfg.t].id,external:false,playing,busy,ducked,volume:cfg.v,time:active?.audio.currentTime||0,crossfading:!!outgoing,queued:standby()?.index??-1,ready:standby()?.audio.readyState??0}}};
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",mount);else mount();
 })();
