@@ -117,7 +117,7 @@ La app necesita tres cosas por asignatura: la ficha (nombre, fecha del examen, t
 ### Qué darle a la IA
 - El archivo **`AGENTS.md`** de esta carpeta. Son las instrucciones técnicas: la IA sabe así exactamente qué archivos crear.
 - **Tus apuntes** (PDF, Word o fotos legibles) y, si los tienes, **exámenes de otros años**.
-- Los datos de cada asignatura: nombre, **fecha y hora del examen**, cuánto dura, si los fallos restan y cuánto.
+- Los datos de cada asignatura: nombre, **fecha y hora del examen**, cuánto dura, cuántas preguntas tiene, si los fallos restan y cuánto (por ejemplo «cada 3 mal quitan 1 bien»). En `docs/FUNCIONAMIENTO.md` está cómo lo cuenta la app.
 
 ### Qué pedirle (copia y pega, y rellena lo que va entre [ ])
 ```
@@ -206,6 +206,7 @@ Tu progreso **no se borra** al actualizar. Aun así, descarga una copia de segur
 - **`AGENTS.md`**: instrucciones completas para una IA (formato de datos, herramientas, pruebas obligatorias).
 - **`docs/INSTALACION.md`**: GitHub, Vercel conectado a GitHub, Supabase (sincronización), PWA y apps nativas (Capacitor).
 - **`docs/LECTOR.md`** y **`tools/lector/`**: crear las voces del lector (extraer textos, cuaderno de Colab, registrar voces).
+- **`docs/FUNCIONAMIENTO.md`**: cómo funcionan y dónde se configuran los exámenes, la resta por fallos, el subrayado y el marcador, las animaciones (normas y ejemplo) y las recompensas.
 - **`docs/MEDIOS.md`**: lluvia, fondos y canciones (`public/media/music/` + `canciones.json`).
 - **`tools/validate.py`**: comprueba los datos. **`build-offline.py`**: regenera la lista de archivos sin conexión; ejecútalo tras cambiar contenido o medios.
 - **`tests/`**: pruebas automáticas (ver `tests/README.md`).
