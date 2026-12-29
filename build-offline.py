@@ -2,6 +2,30 @@
 from pathlib import Path
 import json,hashlib
 p=Path(__file__).parent/'public'
+
+# Canciones extra: todo archivo de audio en public/media/music/ entra en la lista de rain.js.
+# Nombre, autor, licencia, duración y fondo («wall»: "tokyo" o "rain") se toman de
+# public/media/music/canciones.json si el archivo aparece allí; si no, del nombre del archivo.
+import re,shutil,subprocess
+AUDIO=('.mp3','.m4a','.aac','.ogg','.oga','.opus','.wav','.flac','.webm')
+def _dur(f):
+    if not shutil.which('ffprobe'):return 0
+    try:return float(subprocess.run(['ffprobe','-v','error','-show_entries','format=duration','-of','default=nw=1:nk=1',str(f)],capture_output=True,text=True,timeout=60).stdout.strip() or 0)
+    except Exception:return 0
+mdir=p/'media'/'music';meta={}
+if (mdir/'canciones.json').exists():
+    meta={x['file']:x for x in json.loads((mdir/'canciones.json').read_text(encoding='utf-8')) if isinstance(x,dict) and x.get('file')}
+extra=[]
+for f in (sorted(mdir.iterdir()) if mdir.exists() else []):
+    if not f.is_file() or f.suffix.lower() not in AUDIO:continue
+    m=meta.get(f.name,{})
+    extra.append({'id':'music-'+re.sub(r'[^a-z0-9]+','-',f.stem.lower()).strip('-'),
+        'name':m.get('name') or re.sub(r'[-_]+',' ',f.stem).strip().capitalize(),
+        'author':m.get('author','Audio propio'),'license':m.get('license',''),'source':m.get('source',''),
+        'url':'media/music/'+f.name,'duration':float(m.get('duration') or _dur(f) or 0),
+        'wall':'tokyo' if m.get('wall')=='tokyo' else 'rain'})
+(p/'music-tracks.js').write_text('/* Generado por build-offline.py a partir de public/media/music/. No editar a mano. */\nwindow.EXTRA_TRACKS='+json.dumps(extra,ensure_ascii=False,indent=1)+';\n',encoding='utf-8')
+print('Canciones extra:',len(extra),'·',', '.join(x['name'] for x in extra) or 'ninguna (pon archivos en public/media/music/)')
 shell=['./']+[x.relative_to(p).as_posix() for x in sorted(p.rglob('*')) if x.is_file() and x.name not in ('sw.js','offline-manifest.json') and not x.relative_to(p).as_posix().startswith('media/') and x.suffix not in ('.mp3','.m4a','.ogg','.webm','.mp4')]
 media=[x.relative_to(p).as_posix() for x in sorted(p.rglob('*')) if x.is_file() and (x.relative_to(p).as_posix().startswith('media/') or x.suffix in ('.mp3','.m4a','.ogg','.webm','.mp4'))]
 v=hashlib.sha256(b''.join(x.read_bytes() for x in sorted(p.rglob('*')) if x.is_file() and x.name not in ('sw.js','offline-manifest.json'))).hexdigest()[:12]

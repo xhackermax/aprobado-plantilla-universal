@@ -1,4 +1,14 @@
 # Cómo programar el lector para el nuevo curso (sin voces incluidas)
+
+## Herramientas incluidas (tools/lector/)
+Camino corto, ya probado de punta a punta con un curso sintético (`tests/lector.py`):
+1. **Textos:** `npm i playwright && npx playwright install chromium`, y desde la raíz `node tools/lector/extraer-textos.cjs public tools/lector/textos-lecciones.json`. Abre cada lección en la app real y guarda, parte por parte (`data-narration-part`), el texto que se ve, con el mismo recuento de palabras que usa el lector.
+2. **Pronunciación:** añade las reglas del temario (siglas, unidades, números romanos…) en `tools/lector/pronunciation.py`. Solo cambia lo que se oye, no el texto ni el recuento.
+3. **Voces en Colab:** sube a una carpeta de Drive (`Aprobado - Lector`) `textos-lecciones.json` y `pronunciation.py`, y abre `tools/lector/Lector_Aprobado.ipynb` en Google Colab (Archivo → Subir cuaderno). Elige el motor: `piper` (voces libres, CPU), `xtts` o `voxcpm` (voz propia a partir de `muestra-A.wav`/`muestra-B.wav`, GPU T4). Genera frase a frase, guarda cada trozo en Drive (si se corta, retoma solo) y deja en `salida/` los MP3, `reader-r14.js` y `reader-r14-manifest.json`. Si cambias el cuaderno, regénéralo con `python tools/lector/crear-cuaderno.py`.
+4. **Registrar:** descarga `salida/` y ejecuta `python tools/lector/registrar-voces.py ruta/a/salida`: comprueba claves, archivos y marcas, copia los MP3 a `public/audio/` y escribe `reader-r14.js` y el manifiesto. Luego `python build-offline.py`.
+5. Prueba con la lista del punto 8 de abajo.
+
+Lo que sigue explica el formato y los criterios por si hay que hacerlo con otra herramienta.
 El motor de narración existe en index.html: readPanel, startReading, readWords, readTimeline, readFollowDraw, captureReadAnchor, voiceKey y controles. No sintetiza automáticamente, no hay audio original ni referencia de voz. No se debe asignar una voz si no se ha generado y verificado.
 1. Cargar el temario revisado. La lección genera elementos data-narration-part con IDs estables: topic-title, intro, h0, body0, cap0 si hay imagen/animación, review-<questionID>, context-<questionID>, partes de ampliaciones y notas, exam-head, exam0, etc. Extrae directamente del DOM final, no solo el JSON, usando readWords (quitar marcas interactivo/tooltip sin perder texto). La voz debe leer todas las partes relevantes, incluyendo ampliaciones, tablas y respuestas. Omitir etiqueta repetida "Resolución del ejercicio", no su respuesta.
 2. Construir un plan con texto original, texto hablado y relación palabra a palabra. Normalizar siglas según contexto (p. ej. expansión configurada), números romanos, unidades, abreviaturas y fórmulas, sin cambiar significado. Conserva el texto visual y su posición. Hash de texto audible + visual por parte y versión. No convertir I como letra donde es ordinal.

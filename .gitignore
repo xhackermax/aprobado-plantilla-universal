@@ -13,3 +13,5 @@ __pycache__/
 *.mobileprovision
 backups/
 private/
+tools/lector/textos-lecciones.json
+tools/lector/salida/
